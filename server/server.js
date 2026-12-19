@@ -12,14 +12,20 @@ const { createApiRouter } = require('./routes/api');
 
 const app = express();
 const server = http.createServer(app);
-// Keep the default local install private. Hosted deployments must opt into public binding.
-const hostedMode = process.env.EBOT_HOSTED_MODE === 'true'
-  || Boolean(process.env.SERVER_PORT)
-  || (Boolean(process.env.PORT) && !['127.0.0.1', 'localhost', '::1'].includes(process.env.HOST))
-  || process.env.HOST === '0.0.0.0';
-// A hosted app must listen on every interface, even if HOST was inherited from a local .env.
+// Enzonic Node.js Hosting supplies SERVER_PORT. Other platforms may supply PORT.
+const assignedPort = process.env.SERVER_PORT || process.env.PORT || '';
+const hostedMode = process.env.EBOT_HOSTED_MODE === 'true' || Boolean(assignedPort);
+
+// Public hosting must bind to all interfaces. Local installs stay private by default.
 const host = hostedMode ? '0.0.0.0' : (process.env.HOST || '127.0.0.1');
-const port = Number(process.env.SERVER_PORT || process.env.PORT || 4317);
+const port = assignedPort ? Number(assignedPort) : 4317;
+
+if (hostedMode && !assignedPort) {
+  throw new Error('Hosted mode requires the port assigned by the host (SERVER_PORT or PORT).');
+}
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error(`Invalid listening port: ${assignedPort || port}`);
+}
 // Do not execute untrusted user projects on a shared public hosting server.
 const executionEnabled = !hostedMode;
 const workspaceRoot = path.resolve(process.env.WORKSPACE_DIR || '.ebot/workspaces');

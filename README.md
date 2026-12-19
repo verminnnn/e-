@@ -68,14 +68,15 @@ Hosted mode intentionally disables bot execution and project secret storage. Thi
 
 ## Enzonic Deploy configuration
 
-This repository is an **Express server**, not a static-site build. In Enzonic Deploy, select the Express/server deployment mode (do not use the Static Site form).
+This repository is an **Express server**, not a static-site build. For Enzonic's **Node.js Hosting** product, select the Node.js runtime and use the startup settings below. Do not create it as a static site.
 
 - Install command: `npm install`
 - Build command: leave blank
-- Start command: `npm start`
+- Start command: `node server.js` (or `npm start`)
 - Publish/output directory: not applicable to server mode
 - Environment variable: `EBOT_HOSTED_MODE=true`
-- Enzonic supplies `SERVER_PORT` (or `PORT`); the app reads either one and binds to `0.0.0.0`.
+- Enzonic Node.js Hosting supplies `SERVER_PORT`; the app reads it and binds to `0.0.0.0`. Other hosts may supply `PORT`.
+- The repository root now contains `server.js`, so the exact startup command `node server.js` works.
 
 The active Supabase project URL and publishable key have safe public defaults in `server/services/supabase.js`. You can override them with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Enzonic. **Never use or add a Supabase service-role key**. The publishable key is intended for browser clients; database access is protected by RLS.
 
