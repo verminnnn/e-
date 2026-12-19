@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light"><title>Dashboard — e&amp;Bot</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/dashboard.html"><span class="brand-mark"><iconify-icon icon="lucide:bot"></iconify-icon></span><span>e&amp;Bot</span></a>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav class="nav-list">
+      <a class="nav-item active" href="/dashboard.html"><iconify-icon icon="lucide:layout-dashboard"></iconify-icon>Overview</a>
+      <a class="nav-item" href="#projects"><iconify-icon icon="lucide:folders"></iconify-icon>Projects</a>
+      <a class="nav-item" href="/hosting.html"><iconify-icon icon="lucide:monitor-dot"></iconify-icon>Local runtime</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="local-tag"><span class="pulse-dot"></span><span><b>Local mode</b><small>Runs on this computer</small></span></div>
+      <a class="nav-item" href="/account.html"><iconify-icon icon="lucide:settings-2"></iconify-icon>Settings</a>
+      <button class="nav-item plain" id="theme-toggle"><iconify-icon icon="lucide:moon"></iconify-icon>Appearance</button>
+      <button class="nav-item plain" id="logout-button"><iconify-icon icon="lucide:log-out"></iconify-icon>Sign out</button>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Open navigation"><iconify-icon icon="lucide:menu"></iconify-icon></button>
+      <div class="breadcrumbs">Workspace <iconify-icon icon="lucide:chevron-right"></iconify-icon> <b>Overview</b></div>
+      <div class="topbar-right"><span class="connection-pill"><span class="pulse-dot"></span>Local runner ready</span><div class="avatar" id="user-avatar">U</div></div>
+    </header>
+    <div class="page-content">
+      <div class="page-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h1>Good to see you<span class="period">.</span></h1><p class="muted" id="welcome-subtitle">Your bots, projects, and local runtime in one place.</p></div><button class="button primary" id="new-project"><iconify-icon icon="lucide:plus"></iconify-icon>New project</button></div>
+      <section class="stat-grid">
+        <article class="stat-card"><div class="stat-top"><span>Total projects</span><span class="stat-icon"><iconify-icon icon="lucide:folder-code"></iconify-icon></span></div><div class="stat-value" id="project-count">—</div><div class="stat-foot">Saved in your workspace</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Running locally</span><span class="stat-icon green"><iconify-icon icon="lucide:activity"></iconify-icon></span></div><div class="stat-value" id="running-count">0</div><div class="stat-foot">Processes on this computer</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Bot languages</span><span class="stat-icon purple"><iconify-icon icon="lucide:code-2"></iconify-icon></span></div><div class="stat-value small-value">Python &amp; JS</div><div class="stat-foot">Choose per project</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Execution mode</span><span class="stat-icon blue"><iconify-icon icon="lucide:hard-drive"></iconify-icon></span></div><div class="stat-value small-value">This PC</div><div class="stat-foot">No cloud bot hosting enabled</div></article>
+      </section>
+      <section class="content-section" id="projects">
+        <div class="section-heading"><div><h2>Your projects</h2><p class="muted">Build, edit, and run your bots.</p></div><div class="search-box"><iconify-icon icon="lucide:search"></iconify-icon><input id="project-search" placeholder="Search projects" aria-label="Search projects"></div></div>
+        <div id="project-grid" class="project-grid"><div class="loading-card">Loading your projects…</div></div>
+      </section>
+      <section class="content-section lower-grid">
+        <article class="panel activity-panel"><div class="section-heading compact"><div><h2>Recent activity</h2><p class="muted">Latest changes in your workspace.</p></div></div><div id="activity-list" class="activity-list"><div class="empty-inline">Loading activity…</div></div></article>
+        <article class="panel runtime-panel"><div class="section-heading compact"><div><h2>Local runtime</h2><p class="muted">Processes on this computer.</p></div><span class="status-label success">Available</span></div><div class="runtime-callout"><div class="runtime-symbol"><iconify-icon icon="lucide:terminal-square"></iconify-icon></div><div><b>Ready to run</b><p>Start a project to see its live console and process status here.</p></div></div><a class="text-link" href="/hosting.html">Open runtime manager <iconify-icon icon="lucide:arrow-up-right"></iconify-icon></a></article>
+      </section>
+      <footer class="page-footer">e&amp;Bot <span>•</span> Local-first bot development</footer>
+    </div>
+  </main>
+</div>
+<dialog class="modal" id="new-project-modal">
+  <form id="create-project-form" method="dialog">
+    <div class="modal-heading"><div><div class="eyebrow">NEW WORKSPACE PROJECT</div><h2>Create a project</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Close"><iconify-icon icon="lucide:x"></iconify-icon></button></div>
+    <label>Project name<input name="name" placeholder="My Discord bot" required maxlength="100"></label>
+    <label>Description <span class="optional">Optional</span><input name="description" placeholder="What will this bot do?"></label>
+    <label>Runtime<select name="runtime"><option value="javascript">JavaScript — Node.js</option><option value="python">Python</option></select></label>
+    <label>Starter template<select name="integration"><option value="general">General bot</option><option value="discord">Discord server bot</option></select></label>
+    <button class="button primary full" type="submit">Create project <iconify-icon icon="lucide:arrow-right"></iconify-icon></button>
+    <p id="create-error" class="form-message" role="status"></p>
+  </form>
+</dialog>
+<script type="module" src="/js/dashboard.js"></script>
+</body></html>

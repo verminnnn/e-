@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light"><title>Studio — e&amp;Bot</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+</head>
+<body class="studio-body">
+<div class="studio-layout">
+  <header class="studio-topbar">
+    <a class="brand" href="/dashboard.html"><span class="brand-mark"><iconify-icon icon="lucide:bot"></iconify-icon></span><span>e&amp;Bot</span></a>
+    <div class="studio-crumb"><a href="/dashboard.html">Projects</a><iconify-icon icon="lucide:chevron-right"></iconify-icon><b id="studio-project-name">Loading project…</b></div>
+    <div class="studio-actions"><span class="save-indicator" id="save-indicator">All changes saved</span><button class="button ghost small" id="add-file"><iconify-icon icon="lucide:file-plus"></iconify-icon>New file</button><button class="button subtle small" id="save-file"><iconify-icon icon="lucide:save"></iconify-icon>Save</button><button class="button danger-soft small" id="stop-project" disabled><iconify-icon icon="lucide:square"></iconify-icon>Stop</button><button class="button primary small" id="run-project"><iconify-icon icon="lucide:play"></iconify-icon>Run locally</button></div>
+  </header>
+  <div class="studio-workspace">
+    <aside class="explorer"><div class="explorer-heading"><span>EXPLORER</span><button class="tiny-icon" id="refresh-files" title="Refresh files"><iconify-icon icon="lucide:refresh-cw"></iconify-icon></button></div><div class="project-tree-title"><iconify-icon icon="lucide:chevron-down"></iconify-icon><b id="tree-project-name">PROJECT</b></div><div id="file-list" class="file-list"></div><div class="explorer-foot"><span class="live-dot"></span>Connected to your workspace</div></aside>
+    <section class="editor-column">
+      <div class="editor-tabbar"><div class="editor-tab active" id="active-tab"><iconify-icon icon="lucide:file-code"></iconify-icon><span id="active-file-name">index.js</span><span class="dirty-dot" id="dirty-dot"></span></div><div class="editor-tab-meta" id="language-label">JAVASCRIPT</div></div>
+      <div id="monaco-editor" class="monaco-editor"></div>
+      <div id="editor-fallback" class="editor-fallback hidden"><textarea id="fallback-code" spellcheck="false" aria-label="Code editor"></textarea></div>
+      <div class="console-panel">
+        <div class="console-header"><div class="console-tabs"><button class="console-tab active" data-console-tab="output">Output</button><button class="console-tab" data-console-tab="problems">Problems</button></div><div class="console-tools"><span id="process-status" class="status-label neutral">Stopped</span><button class="tiny-icon" id="clear-console" title="Clear console"><iconify-icon icon="lucide:trash-2"></iconify-icon></button></div></div>
+        <div class="console-output" id="console-output"><div class="console-welcome">e&amp;Bot local console <span>— run your project to see output</span></div></div>
+      </div>
+    </section>
+    <aside class="studio-inspector">
+      <div class="inspector-heading">PROJECT SETTINGS</div>
+      <div class="inspector-block"><label>Runtime</label><div class="detail-value" id="runtime-value">Node.js</div></div>
+      <div class="inspector-block"><label>Startup file</label><input id="startup-file" class="compact-input" value="index.js"></div>
+      <div class="inspector-block"><label>Environment variables</label><p class="helper-text">Stored only on this computer. Never synced to Supabase.</p><div id="env-list" class="env-list"></div><button class="button ghost full small" id="add-env"><iconify-icon icon="lucide:plus"></iconify-icon>Add variable</button><button class="button subtle full small" id="save-env">Save variables</button></div>
+      <div class="inspector-note"><iconify-icon icon="lucide:shield-alert"></iconify-icon><div><b>Local execution</b><p>Your code runs as a process on this computer, with your operating-system user's permissions. Only run code you trust.</p></div></div>
+    </aside>
+  </div>
+</div>
+<dialog class="modal" id="file-modal"><form id="new-file-form" method="dialog"><div class="modal-heading"><div><div class="eyebrow">PROJECT FILES</div><h2>Add a file</h2></div><button class="icon-button" type="button" data-close-modal><iconify-icon icon="lucide:x"></iconify-icon></button></div><label>File name<input name="path" placeholder="src/commands.js" required></label><button class="button primary full" type="submit">Create file</button><p id="file-error" class="form-message"></p></form></dialog>
+<dialog class="modal" id="env-modal"><form id="new-env-form" method="dialog"><div class="modal-heading"><div><div class="eyebrow">LOCAL SECRET</div><h2>Add environment variable</h2></div><button class="icon-button" type="button" data-close-modal><iconify-icon icon="lucide:x"></iconify-icon></button></div><label>Name<input name="key" placeholder="DISCORD_TOKEN" required pattern="[A-Za-z_][A-Za-z0-9_]*"></label><label>Value<input name="value" type="password" required autocomplete="off"></label><button class="button primary full" type="submit">Add variable</button></form></dialog>
+<script type="module" src="/js/studio.js"></script>
+</body></html>
