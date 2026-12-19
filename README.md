@@ -66,6 +66,21 @@ Dependency installation executes package installer hooks using your local accoun
 
 Hosted mode intentionally disables bot execution and project secret storage. This prevents a public website from running arbitrary user code on the shared Enzonic host. The website can manage accounts and project source files, but running bots on each user's PC still requires a separate local companion runner; that cross-device runner is not implemented yet. Keep the local `.env` set to `HOST=127.0.0.1` for private PC use.
 
+## Enzonic Deploy configuration
+
+This repository is an **Express server**, not a static-site build. In Enzonic Deploy, select the Express/server deployment mode (do not use the Static Site form).
+
+- Install command: `npm install`
+- Build command: leave blank
+- Start command: `npm start`
+- Publish/output directory: not applicable to server mode
+- Environment variable: `EBOT_HOSTED_MODE=true`
+- Enzonic supplies `SERVER_PORT` (or `PORT`); the app reads either one and binds to `0.0.0.0`.
+
+The active Supabase project URL and publishable key have safe public defaults in `server/services/supabase.js`. You can override them with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Enzonic. **Never use or add a Supabase service-role key**. The publishable key is intended for browser clients; database access is protected by RLS.
+
+Hosted mode intentionally disables bot execution and local secret-file storage on the public server. User bots are not run by this website; a separate local companion runner is still required for execution on each user's computer.
+
 ## Local file layout
 
 - `public/` — HTML, CSS, and browser JavaScript modules.

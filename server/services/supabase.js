@@ -1,12 +1,16 @@
 const { createClient } = require('@supabase/supabase-js');
 
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
-if (!url || !key) {
-  throw new Error('Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY. Copy .env.example to .env and configure your Supabase project.');
-}
+// Supabase publishable keys are intended for client-side use; they are not service-role secrets.
+// Database authorization must continue to be enforced by Row Level Security (RLS).
+const url = process.env.SUPABASE_URL || 'https://kwplluusppicuhcyeiuc.supabase.co';
+const key = process.env.SUPABASE_PUBLISHABLE_KEY
+  || process.env.SUPABASE_ANON_KEY
+  || 'sb_publishable_TfTYov3oibFfOj_ibtuTsQ_Hv95UwGu';
 
-const publicClient = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+const publicConfig = Object.freeze({ supabaseUrl: url, supabaseKey: key });
+const publicClient = createClient(url, key, {
+  auth: { persistSession: false, autoRefreshToken: false }
+});
 
 function userClient(accessToken) {
   return createClient(url, key, {
@@ -15,4 +19,4 @@ function userClient(accessToken) {
   });
 }
 
-module.exports = { publicClient, userClient };
+module.exports = { publicClient, publicConfig, userClient };

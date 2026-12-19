@@ -6,7 +6,7 @@ const http = require('node:http');
 const path = require('node:path');
 const fs = require('node:fs');
 const WebSocket = require('ws');
-const { publicClient } = require('./services/supabase');
+const { publicClient, publicConfig: supabasePublicConfig } = require('./services/supabase');
 const { RuntimeManager } = require('./services/runtime-manager');
 const { createApiRouter } = require('./routes/api');
 
@@ -17,7 +17,8 @@ const hostedMode = process.env.EBOT_HOSTED_MODE === 'true'
   || Boolean(process.env.SERVER_PORT)
   || (Boolean(process.env.PORT) && !['127.0.0.1', 'localhost', '::1'].includes(process.env.HOST))
   || process.env.HOST === '0.0.0.0';
-const host = process.env.HOST || (hostedMode ? '0.0.0.0' : '127.0.0.1');
+// A hosted app must listen on every interface, even if HOST was inherited from a local .env.
+const host = hostedMode ? '0.0.0.0' : (process.env.HOST || '127.0.0.1');
 const port = Number(process.env.SERVER_PORT || process.env.PORT || 4317);
 // Do not execute untrusted user projects on a shared public hosting server.
 const executionEnabled = !hostedMode;
@@ -29,7 +30,7 @@ app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 app.use(express.json({ limit: '1.2mb' }));
 app.use('/api', rateLimit({ windowMs: 60_000, limit: 180, standardHeaders: 'draft-8', legacyHeaders: false }));
-app.use('/api', createApiRouter({ runtime, workspaceRoot, hostedMode, executionEnabled, publicConfig: { supabaseUrl: process.env.SUPABASE_URL, supabaseKey: process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY } }));
+app.use('/api', createApiRouter({ runtime, workspaceRoot, hostedMode, executionEnabled, publicConfig: supabasePublicConfig }));
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'], maxAge: '1h' }));
 app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
 app.use((error, _req, res, _next) => {
