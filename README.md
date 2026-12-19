@@ -53,6 +53,19 @@ The project-creation dialog includes ready-to-edit Discord starter templates for
 
 Dependency installation executes package installer hooks using your local account. Install packages only from sources you trust. Never commit bot tokens or share your `.env.local` file.
 
+
+## Deploying the website on Enzonic
+
+**Do not create this repository as a Static Site.** This repository contains an Express server and WebSocket endpoint; deploy it as an Enzonic Deploy server/Node.js app so the server process can listen for requests.
+
+- Install command: `npm install`
+- Start command: `npm start`
+- Set `HOST=0.0.0.0`.
+- Let Enzonic supply its allocated `SERVER_PORT` or `PORT`; do not hard-code a public port.
+- Set `EBOT_HOSTED_MODE=true` for the public deployment.
+
+Hosted mode intentionally disables bot execution and project secret storage. This prevents a public website from running arbitrary user code on the shared Enzonic host. The website can manage accounts and project source files, but running bots on each user's PC still requires a separate local companion runner; that cross-device runner is not implemented yet. Keep the local `.env` set to `HOST=127.0.0.1` for private PC use.
+
 ## Local file layout
 
 - `public/` — HTML, CSS, and browser JavaScript modules.

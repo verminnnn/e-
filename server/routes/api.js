@@ -6,10 +6,10 @@ const { requireAuth } = require('../middleware/auth');
 const { projectTemplate } = require('../services/templates');
 const { safeProjectPath, resolveInside } = require('../utils/paths');
 
-function createApiRouter({ runtime, workspaceRoot, publicConfig }) {
+function createApiRouter({ runtime, workspaceRoot, publicConfig, hostedMode = false, executionEnabled = true }) {
   const router = express.Router();
   router.get('/config', (_req, res) => res.json(publicConfig));
-  router.get('/health', (_req, res) => res.json({ ok: true, mode: 'local', runtime: 'available' }));
+  router.get('/health', (_req, res) => res.json({ ok: true, mode: hostedMode ? 'hosted' : 'local', runtime: executionEnabled ? 'available' : 'disabled', executionEnabled }));
   router.use(requireAuth);
 
   async function ownedProject(req, res) {
@@ -77,8 +77,8 @@ function createApiRouter({ runtime, workspaceRoot, publicConfig }) {
       if (!project) return;
       const { data: files, error } = await req.supabase.from('project_files').select('*').eq('project_id', project.id).order('path');
       if (error) throw error;
-      const { data: envFile } = await readEnv(project.id);
-      res.json({ project, files: files || [], envKeys: Object.keys(envFile || {}) });
+      const { data: envFile } = executionEnabled ? await readEnv(project.id) : { data: {} };
+      res.json({ project, files: files || [], envKeys: Object.keys(envFile || {}), executionEnabled });
     } catch (error) { next(error); }
   });
 
@@ -149,14 +149,16 @@ function createApiRouter({ runtime, workspaceRoot, publicConfig }) {
   router.get('/projects/:id/env', async (req, res, next) => {
     try {
       const project = await ownedProject(req, res); if (!project) return;
+      if (!executionEnabled) return res.status(409).json({ error: 'Environment variables are only available to the local runner. This hosted deployment does not store bot secrets.' });
       const { data } = await readEnv(project.id);
-      res.json({ keys: Object.keys(data) });
+      res.json({ keys: Object.keys(data), available: true });
     } catch (error) { next(error); }
   });
 
   router.put('/projects/:id/env', async (req, res, next) => {
     try {
       const project = await ownedProject(req, res); if (!project) return;
+      if (!executionEnabled) return res.status(409).json({ error: 'Bot secrets can only be saved by the local runner. This hosted deployment does not store bot secrets.' });
       const entries = req.body.variables;
       if (!Array.isArray(entries) || entries.length > 100) return res.status(400).json({ error: 'Invalid environment variable list.' });
       const values = {};
@@ -178,6 +180,7 @@ function createApiRouter({ runtime, workspaceRoot, publicConfig }) {
   router.post('/projects/:id/run', async (req, res, next) => {
     try {
       const project = await ownedProject(req, res); if (!project) return;
+      if (!executionEnabled) return res.status(409).json({ error: 'Bot execution is disabled on the hosted website. Run bots on the user’s own computer using a local runner.' });
       const { data: files, error } = await req.supabase.from('project_files').select('path,content').eq('project_id', project.id);
       if (error) throw error;
       const { data: env } = await readEnv(project.id);
@@ -190,13 +193,14 @@ function createApiRouter({ runtime, workspaceRoot, publicConfig }) {
   router.post('/projects/:id/stop', async (req, res, next) => {
     try {
       const project = await ownedProject(req, res); if (!project) return;
+      if (!executionEnabled) return res.status(409).json({ error: 'Bot execution is disabled on the hosted website.' });
       const stopped = runtime.stop(project.id, req.user.id);
       if (stopped) await activity(req, project.id, 'bot_stopped');
       res.json({ stopped });
     } catch (error) { next(error); }
   });
 
-  router.get('/runtime', (req, res) => res.json({ processes: runtime.list(req.user.id), limits: { concurrentProcesses: runtime.maxProcesses } }));
+  router.get('/runtime', (req, res) => res.json({ processes: executionEnabled ? runtime.list(req.user.id) : [], executionEnabled, mode: hostedMode ? 'hosted' : 'local', limits: { concurrentProcesses: executionEnabled ? runtime.maxProcesses : 0 } }));
 
   router.get('/activity', async (req, res, next) => {
     try {
