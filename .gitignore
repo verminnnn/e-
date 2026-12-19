@@ -1,0 +1,5 @@
+node_modules/
+.env
+.ebot/
+.DS_Store
+*.log
