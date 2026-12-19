@@ -54,33 +54,24 @@ The project-creation dialog includes ready-to-edit Discord starter templates for
 Dependency installation executes package installer hooks using your local account. Install packages only from sources you trust. Never commit bot tokens or share your `.env.local` file.
 
 
-## Deploying the website on Enzonic
+## Enzonic Node.js Hosting
 
-**Do not create this repository as a Static Site.** This repository contains an Express server and WebSocket endpoint; deploy it as an Enzonic Deploy server/Node.js app so the server process can listen for requests.
+Choose Enzonic's **Node.js Hosting** product and the Node.js runtime. Do not create this as a Static Site.
 
-- Install command: `npm install`
-- Start command: `npm start`
-- Set `HOST=0.0.0.0`.
-- Let Enzonic supply its allocated `SERVER_PORT` or `PORT`; do not hard-code a public port.
-- Set `EBOT_HOSTED_MODE=true` for the public deployment.
+- Repository root: leave as the default (the root contains `package.json` and `server.js`).
+- Install command: `npm install`.
+- Start command: `node server.js` (or `npm start`; both start the same entry point).
+- Runtime: Node.js 22.
+- Environment variable: `EBOT_HOSTED_MODE=true`.
+- Enzonic assigns `SERVER_PORT`. The app reads it automatically and binds to `0.0.0.0`; do not enter an arbitrary port number or use `127.0.0.1` as the public bind address.
 
-Hosted mode intentionally disables bot execution and project secret storage. This prevents a public website from running arbitrary user code on the shared Enzonic host. The website can manage accounts and project source files, but running bots on each user's PC still requires a separate local companion runner; that cross-device runner is not implemented yet. Keep the local `.env` set to `HOST=127.0.0.1` for private PC use.
+The repository root has a small `server.js` entry point that starts the Express application in `server/server.js`. The start script in `package.json` is also set to `node server.js`.
 
-## Enzonic Deploy configuration
+Hosted mode intentionally disables bot execution and project secret storage on the public server. This prevents the public website from running arbitrary user code or storing bot tokens on a shared host. Running bots on each user's own PC still requires a separate local companion runner, which is not implemented yet.
 
-This repository is an **Express server**, not a static-site build. For Enzonic's **Node.js Hosting** product, select the Node.js runtime and use the startup settings below. Do not create it as a static site.
+The active Supabase project URL and publishable key have safe public defaults in `server/services/supabase.js`. You can override them with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Enzonic. **Never use or add a Supabase service-role key**. Database access must remain protected by Row Level Security (RLS).
 
-- Install command: `npm install`
-- Build command: leave blank
-- Start command: `node server.js` (or `npm start`)
-- Publish/output directory: not applicable to server mode
-- Environment variable: `EBOT_HOSTED_MODE=true`
-- Enzonic Node.js Hosting supplies `SERVER_PORT`; the app reads it and binds to `0.0.0.0`. Other hosts may supply `PORT`.
-- The repository root now contains `server.js`, so the exact startup command `node server.js` works.
-
-The active Supabase project URL and publishable key have safe public defaults in `server/services/supabase.js`. You can override them with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Enzonic. **Never use or add a Supabase service-role key**. The publishable key is intended for browser clients; database access is protected by RLS.
-
-Hosted mode intentionally disables bot execution and local secret-file storage on the public server. User bots are not run by this website; a separate local companion runner is still required for execution on each user's computer.
+Keep a local `.env` set to `HOST=127.0.0.1` and `PORT=4317` for private PC use. Hosted mode is detected from `SERVER_PORT`, an appropriate `PORT`, or `EBOT_HOSTED_MODE=true`.
 
 ## Local file layout
 
