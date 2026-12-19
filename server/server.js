@@ -14,7 +14,10 @@ const app = express();
 const server = http.createServer(app);
 // Enzonic Node.js Hosting supplies SERVER_PORT. Other platforms may supply PORT.
 const assignedPort = process.env.SERVER_PORT || process.env.PORT || '';
-const hostedMode = process.env.EBOT_HOSTED_MODE === 'true' || Boolean(assignedPort);
+const hostedMode = process.env.EBOT_HOSTED_MODE === 'true'
+  || Boolean(process.env.SERVER_PORT)
+  || (Boolean(process.env.PORT) && !['127.0.0.1', 'localhost', '::1'].includes(process.env.HOST))
+  || process.env.HOST === '0.0.0.0';
 
 // Public hosting must bind to all interfaces. Local installs stay private by default.
 const host = hostedMode ? '0.0.0.0' : (process.env.HOST || '127.0.0.1');
