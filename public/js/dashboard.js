@@ -24,7 +24,7 @@ async function load() {
     projects = projectData.projects; document.querySelector('#project-count').textContent = projects.length;
     document.querySelector('#running-count').textContent = projects.filter((p) => p.local_status === 'running').length;
     const name = me.profile?.display_name || me.user.metadata?.display_name || me.user.email?.split('@')[0] || 'there';
-    document.querySelector('h1').innerHTML = `Good to see you, ${escapeHtml(name)}<span class="period">.</span>`;
+    document.querySelector('h1').innerHTML = `${escapeHtml(name)}'s workspace<span class="period">.</span>`;
     document.querySelector('#user-avatar').textContent = name.charAt(0).toUpperCase();
     renderProjects(); renderActivity(activity.events, projects);
   } catch (error) { grid.innerHTML = `<div class="empty-state"><b>Could not load your workspace</b><p>${escapeHtml(error.message)}</p></div>`; }
