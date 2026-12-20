@@ -1,17 +1,17 @@
 {
-  "name": "ebot-local-platform",
-  "version": "0.1.0",
+  "name": "ebot-platform",
+  "version": "0.2.0",
   "private": true,
-  "description": "Local-first bot creation and management platform",
+  "description": "e&Bot hosted bot platform with a project-scoped REST API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test",
-    "check": "node --check server.js && node --check server/server.js && node --check server/routes/api.js && node --check server/services/runner-hub.js && node --check server/services/runner-auth.js && node --check server/services/runtime-manager.js && node --check server/services/templates.js && node --check runner/ebot-runner.js && node --check public/js/studio.js && node --check public/js/dashboard.js && node --check public/js/hosting.js && node --check public/js/reset.js && node --check tests/runner-hub.test.js"
+    "check": "node --check server.js && node --check server/server.js && node --check server/routes/api.js && node --check server/middleware/project-api-auth.js && node --check server/services/project-api-keys.js && node --check server/services/runtime-manager.js && node --check server/services/templates.js && node --check public/js/studio.js && node --check public/js/dashboard.js && node --check public/js/reset.js && node --check tests/project-api-keys.test.js && node --check tests/templates.test.js"
   },
   "engines": {
-    "node": ">=22.4.0"
+    "node": ">=22"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",

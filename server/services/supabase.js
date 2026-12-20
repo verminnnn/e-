@@ -1,7 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 
-// Supabase publishable keys are intended for client-side use; they are not service-role secrets.
-// Database authorization must continue to be enforced by Row Level Security (RLS).
+// Publishable keys are intended for clients; RLS protects all exposed data.
+// A Supabase secret/service-role key is never used by this application.
 const url = process.env.SUPABASE_URL || 'https://kwplluusppicuhcyeiuc.supabase.co';
 const key = process.env.SUPABASE_PUBLISHABLE_KEY
   || process.env.SUPABASE_ANON_KEY
@@ -19,4 +19,11 @@ function userClient(accessToken) {
   });
 }
 
-module.exports = { publicClient, publicConfig, userClient };
+function apiTokenClient(token) {
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { 'x-ebot-api-token': token } }
+  });
+}
+
+module.exports = { publicClient, publicConfig, userClient, apiTokenClient };

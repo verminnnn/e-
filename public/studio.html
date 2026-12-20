@@ -12,34 +12,46 @@
   <header class="studio-topbar">
     <a class="brand" href="/dashboard.html"><span class="brand-mark"><iconify-icon icon="lucide:bot"></iconify-icon></span><span>e&amp;Bot</span></a>
     <div class="studio-crumb"><a href="/dashboard.html">Projects</a><iconify-icon icon="lucide:chevron-right"></iconify-icon><b id="studio-project-name">Loading project…</b></div>
-    <div class="studio-actions"><span class="save-indicator" id="save-indicator">All changes saved</span><button class="button ghost small" id="add-file"><iconify-icon icon="lucide:file-plus"></iconify-icon>New file</button><button class="button subtle small" id="save-file"><iconify-icon icon="lucide:save"></iconify-icon>Save</button><button class="button danger-soft small" id="stop-project" disabled><iconify-icon icon="lucide:square"></iconify-icon>Stop</button><button class="button primary small" id="run-project"><iconify-icon icon="lucide:play"></iconify-icon>Run locally</button></div>
+    <div class="studio-actions"><span class="save-indicator" id="save-indicator">All changes saved</span><button class="button ghost small" id="add-file"><iconify-icon icon="lucide:file-plus"></iconify-icon>New file</button><button class="button subtle small" id="save-file"><iconify-icon icon="lucide:save"></iconify-icon>Save</button><a class="button primary small" href="/api-docs.html">API docs</a></div>
   </header>
   <div class="studio-workspace">
-    <aside class="explorer"><div class="explorer-heading"><span>EXPLORER</span><button class="tiny-icon" id="refresh-files" title="Refresh files"><iconify-icon icon="lucide:refresh-cw"></iconify-icon></button></div><div class="project-tree-title"><iconify-icon icon="lucide:chevron-down"></iconify-icon><b id="tree-project-name">PROJECT</b></div><div id="file-list" class="file-list"></div><div class="explorer-foot"><span class="live-dot"></span>Connected to your workspace</div></aside>
+    <aside class="explorer"><div class="explorer-heading"><span>EXPLORER</span><button class="tiny-icon" id="refresh-files" title="Refresh files"><iconify-icon icon="lucide:refresh-cw"></iconify-icon></button></div><div class="project-tree-title"><iconify-icon icon="lucide:chevron-down"></iconify-icon><b id="tree-project-name">PROJECT</b></div><div id="file-list" class="file-list"></div><div class="explorer-foot"><span class="live-dot"></span>Project source files</div></aside>
     <section class="editor-column">
       <div class="editor-tabbar"><div class="editor-tab active" id="active-tab"><iconify-icon icon="lucide:file-code"></iconify-icon><span id="active-file-name">index.js</span><span class="dirty-dot" id="dirty-dot"></span></div><div class="editor-tab-meta" id="language-label">JAVASCRIPT</div></div>
       <div id="monaco-editor" class="monaco-editor"></div>
       <div id="editor-fallback" class="editor-fallback hidden"><textarea id="fallback-code" spellcheck="false" aria-label="Code editor"></textarea></div>
       <div class="console-panel">
-        <div class="console-header"><div class="console-tabs"><button class="console-tab active" data-console-tab="output">Output</button><button class="console-tab" data-console-tab="chat">Chat</button></div><div class="console-tools"><span id="process-status" class="status-label neutral">Stopped</span><button class="tiny-icon" id="clear-console" title="Clear console"><iconify-icon icon="lucide:trash-2"></iconify-icon></button></div></div>
-        <div class="console-output" id="console-output"><div class="console-welcome">e&amp;Bot console <span>— output from the process running on your PC</span></div></div>
+        <div class="console-header"><div class="console-tabs"><button class="console-tab active" data-console-tab="output">API logs</button><button class="console-tab" data-console-tab="chat">Chat</button></div><div class="console-tools"><span id="process-status" class="status-label neutral">Offline</span><button class="tiny-icon" id="clear-console" title="Clear visible logs"><iconify-icon icon="lucide:trash-2"></iconify-icon></button></div></div>
+        <div class="console-output" id="console-output"><div class="console-welcome">e&amp;Bot API logs <span>— messages reported by your local bot script</span></div></div>
         <section class="chat-panel hidden" id="chat-panel" aria-label="Project bot chat">
-          <div class="chat-messages" id="chat-messages"><div class="chat-message system"><span>e&amp;Bot</span><p>Start this project, then send it a message. Your bot must read standard input to respond here.</p></div></div>
-          <div class="chat-quick-commands"><button type="button" data-chat-command="/run">/run</button><button type="button" data-chat-command="/stop">/stop</button><button type="button" data-chat-command="/restart">/restart</button><button type="button" data-chat-command="/status">/status</button><button type="button" data-chat-command="/help">/help</button></div>
-          <form class="chat-compose" id="chat-form"><input id="chat-input" maxlength="4000" autocomplete="off" placeholder="Message your bot or type /help…" aria-label="Message your bot"><button class="button primary small" type="submit"><iconify-icon icon="lucide:send"></iconify-icon>Send</button></form>
+          <div class="chat-messages" id="chat-messages"><div class="chat-message system"><span>e&amp;Bot</span><p>Start your bot script on your PC using the project API token. Messages sent here are delivered through the API.</p></div></div>
+          <div class="chat-quick-commands"><button type="button" data-chat-command="/status">/status</button><button type="button" data-chat-command="/start">/start</button><button type="button" data-chat-command="/stop">/stop</button><button type="button" data-chat-command="/restart">/restart</button></div>
+          <form class="chat-compose" id="chat-form"><input id="chat-input" maxlength="4000" autocomplete="off" placeholder="Send a message to your bot…" aria-label="Message your bot"><button class="button primary small" type="submit"><iconify-icon icon="lucide:send"></iconify-icon>Send</button></form>
         </section>
       </div>
     </section>
     <aside class="studio-inspector">
       <div class="inspector-heading">PROJECT SETTINGS</div>
       <div class="inspector-block"><label>Runtime</label><div class="detail-value" id="runtime-value">Node.js</div></div>
-      <div class="inspector-block"><label>Startup file</label><input id="startup-file" class="compact-input" value="index.js"></div>
-      <div class="inspector-block"><label>Environment variables</label><p class="helper-text">Stored only on your paired PC. Never synced to Supabase.</p><div id="env-list" class="env-list"></div><button class="button ghost full small" id="add-env"><iconify-icon icon="lucide:plus"></iconify-icon>Add variable</button><button class="button subtle full small" id="save-env">Save variables</button></div>
-      <div class="inspector-note"><iconify-icon icon="lucide:shield-alert"></iconify-icon><div><b>Local execution</b><p>Your code runs as a process on the paired PC, with that operating-system user's permissions. Only run code you trust.</p></div></div>
+      <div class="inspector-block"><label>Startup file</label><input id="startup-file" class="compact-input" value="index.js"><button class="button subtle full small" id="save-startup">Save startup file</button></div>
+      <div class="inspector-block api-key-panel">
+        <label>Bot API</label>
+        <div class="api-status-row"><span class="status-label neutral" id="api-status">Offline</span><span class="helper-text" id="api-heartbeat">No heartbeat yet</span></div>
+        <label class="api-sub-label">API base URL</label>
+        <div class="api-url-value" id="api-url-value">https://ascida.enzonic.dev/api/v1</div>
+        <button class="button ghost full small" id="copy-api-url"><iconify-icon icon="lucide:copy"></iconify-icon>Copy API URL</button>
+        <label class="api-sub-label">Project token</label>
+        <div class="detail-value" id="api-key-summary">No token generated</div>
+        <button class="button primary full small" id="create-api-key">Generate API token</button>
+        <button class="button danger-soft full small" id="revoke-api-key" disabled>Revoke token</button>
+        <p class="helper-text">The full token is displayed once. Only its hash is stored by e&amp;Bot. Keep it private.</p>
+        <a class="text-link" href="/api-docs.html">Read API documentation <iconify-icon icon="lucide:arrow-up-right"></iconify-icon></a>
+      </div>
+      <div class="inspector-note"><iconify-icon icon="lucide:monitor"></iconify-icon><div><b>Runs on your PC</b><p>Your script is the bot process. It connects to e&amp;Bot over HTTPS with this project's API token. The website does not execute your code.</p></div></div>
     </aside>
   </div>
 </div>
 <dialog class="modal" id="file-modal"><form id="new-file-form" method="dialog"><div class="modal-heading"><div><div class="eyebrow">PROJECT FILES</div><h2>Add a file</h2></div><button class="icon-button" type="button" data-close-modal><iconify-icon icon="lucide:x"></iconify-icon></button></div><label>File name<input name="path" placeholder="src/commands.js" required></label><button class="button primary full" type="submit">Create file</button><p id="file-error" class="form-message"></p></form></dialog>
-<dialog class="modal" id="env-modal"><form id="new-env-form" method="dialog"><div class="modal-heading"><div><div class="eyebrow">LOCAL SECRET</div><h2>Add environment variable</h2></div><button class="icon-button" type="button" data-close-modal><iconify-icon icon="lucide:x"></iconify-icon></button></div><label>Name<input name="key" placeholder="DISCORD_TOKEN" required pattern="[A-Za-z_][A-Za-z0-9_]*"></label><label>Value<input name="value" type="password" required autocomplete="off"></label><button class="button primary full" type="submit">Add variable</button></form></dialog>
+<dialog class="modal" id="api-token-modal"><div class="modal-heading"><div><div class="eyebrow">ONE-TIME SECRET</div><h2>Your project API token</h2></div><button class="icon-button" type="button" data-close-modal><iconify-icon icon="lucide:x"></iconify-icon></button></div><p class="muted">Copy this token now. e&amp;Bot cannot show it again after you close this window. Store it in an environment variable on your PC.</p><textarea id="api-token-value" rows="3" readonly spellcheck="false"></textarea><button class="button primary full" id="copy-api-token"><iconify-icon icon="lucide:copy"></iconify-icon>Copy token</button></dialog>
 <script type="module" src="/js/studio.js"></script>
 </body></html>

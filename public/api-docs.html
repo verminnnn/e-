@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light"><title>Bot API docs — e&amp;Bot</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <a class="brand" href="/dashboard.html"><span class="brand-mark"><iconify-icon icon="lucide:bot"></iconify-icon></span><span>e&amp;Bot</span></a>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav class="nav-list">
+      <a class="nav-item" href="/dashboard.html"><iconify-icon icon="lucide:layout-dashboard"></iconify-icon>Overview</a>
+      <a class="nav-item active" href="/api-docs.html"><iconify-icon icon="lucide:book-open"></iconify-icon>Bot API docs</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="local-tag"><span class="pulse-dot"></span><span><b>Project API</b><small>Your bot runs on your PC</small></span></div>
+      <a class="nav-item" href="/account.html"><iconify-icon icon="lucide:settings-2"></iconify-icon>Settings</a>
+      <button class="nav-item plain" id="logout-button"><iconify-icon icon="lucide:log-out"></iconify-icon>Sign out</button>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div class="breadcrumbs">Workspace <iconify-icon icon="lucide:chevron-right"></iconify-icon> <b>Bot API</b></div><div class="topbar-right"><a class="button ghost small" href="/dashboard.html">Back to projects</a></div></header>
+    <div class="page-content">
+      <div class="page-heading"><div><div class="eyebrow">DEVELOPER API</div><h1>e&amp;Bot API<span class="period">.</span></h1><p class="muted">Run the bot on your own PC. Use its project URL and secret token to connect it to e&amp;Bot.</p></div></div>
+      <section class="content-section">
+        <div class="notice-card"><iconify-icon icon="lucide:workflow"></iconify-icon><div><b>How it works</b><p>e&amp;Bot hosts the API and your bot project settings. Your Python or JavaScript script runs on your computer, authenticates with its project token, sends heartbeats and logs, and polls for messages from Studio Chat. e&amp;Bot does not execute your bot code.</p></div></div>
+      </section>
+      <section class="content-section">
+        <div class="section-heading"><div><h2>1. Create a project token</h2><p class="muted">Open a project in Studio and find the Bot API panel.</p></div></div>
+        <article class="panel api-doc-panel"><ol><li>Sign in to e&amp;Bot and open one of your projects.</li><li>In the Bot API panel, click <b>Generate API token</b>.</li><li>Copy the token immediately. The full token is only shown once.</li><li>Set these two environment variables on your PC:</li></ol>
+          <pre><code>EBOT_API_URL=https://ascida.enzonic.dev/api/v1
+EBOT_API_TOKEN=YOUR_PROJECT_TOKEN</code></pre>
+          <p class="helper-text">Never put the token in public source code or commit it to GitHub. e&amp;Bot stores only a SHA-256 hash. Regenerate or revoke a token from its project in Studio.</p>
+        </article>
+      </section>
+      <section class="content-section">
+        <div class="section-heading"><div><h2>2. Authentication</h2><p class="muted">Every bot API request must include the project token as a Bearer credential.</p></div></div>
+        <pre><code>Authorization: Bearer YOUR_PROJECT_TOKEN</code></pre>
+        <p class="muted">Use the project's API base URL shown in Studio. All endpoints below are relative to that base URL.</p>
+      </section>
+      <section class="content-section">
+        <div class="section-heading"><div><h2>3. Endpoints</h2><p class="muted">Version 1 · JSON request and response bodies.</p></div></div>
+        <div class="api-endpoint-list">
+          <article class="panel"><div class="api-method">GET</div><code>/bot</code><p>Returns this project's basic details and the latest bot status.</p></article>
+          <article class="panel"><div class="api-method">GET</div><code>/bot/files</code><p>Returns this project's source files.</p></article>
+          <article class="panel"><div class="api-method post">POST</div><code>/bot/heartbeat</code><p>Updates the bot's online state. Send a heartbeat every 10–20 seconds.</p><pre><code>{ "status": "online", "runtime": "python", "message": "Connected" }</code></pre></article>
+          <article class="panel"><div class="api-method">GET</div><code>/bot/commands</code><p>Claims all pending commands for this project. Poll every few seconds from one running bot process.</p></article>
+          <article class="panel"><div class="api-method post">POST</div><code>/bot/commands/{commandId}/complete</code><p>Acknowledge a claimed command.</p><pre><code>{ "success": true, "result": "Done" }</code></pre></article>
+          <article class="panel"><div class="api-method post">POST</div><code>/bot/logs</code><p>Sends a log line. Set kind to <code>chat</code> to display a bot reply in Studio Chat.</p><pre><code>{ "message": "Hello from my bot", "level": "info", "kind": "chat" }</code></pre></article>
+        </div>
+      </section>
+      <section class="content-section">
+        <div class="section-heading"><div><h2>4. Quick test with cURL</h2><p class="muted">Replace the placeholder with your project's token.</p></div></div>
+        <pre><code>curl "https://ascida.enzonic.dev/api/v1/bot" ^
+  -H "Authorization: Bearer YOUR_PROJECT_TOKEN"</code></pre>
+        <p class="muted">On macOS or Linux, replace the Windows caret continuation character with a backslash.</p>
+      </section>
+      <section class="content-section">
+        <div class="section-heading"><div><h2>5. Chat commands</h2><p class="muted">Studio Chat queues messages for your local script.</p></div></div>
+        <article class="panel api-doc-panel"><p>Ordinary chat messages arrive with <code>command_type: "message"</code> and their text in <code>payload.text</code>. The quick actions create command types <code>start</code>, <code>stop</code>, <code>restart</code>, and <code>status</code>. Your script decides what those commands mean and should call the complete endpoint after handling each one.</p><p>Send a reply using <code>POST /bot/logs</code> with <code>{"message":"Your reply","kind":"chat"}</code>. The reply then appears in Studio Chat.</p></article>
+      </section>
+      <section class="content-section">
+        <div class="section-heading"><div><h2>6. Starter templates</h2><p class="muted">New Python and JavaScript projects already include an e&amp;Bot client helper and a basic polling loop.</p></div><a class="button primary small" href="/dashboard.html">Open dashboard</a></div>
+        <article class="panel api-doc-panel"><p>In your project folder on your PC, set <code>EBOT_API_URL</code> and <code>EBOT_API_TOKEN</code>, then start your selected entry file with Python or Node.js. Keep the process running while you want the bot online.</p><p>The bot's status changes to offline when heartbeats stop. Revoking a token immediately blocks further API access using that token.</p></article>
+      </section>
+      <footer class="page-footer">e&amp;Bot <span>•</span> Project-scoped REST API</footer>
+    </div>
+  </main>
+</div>
+<script type="module">
+import { requireSession, wireCommon } from './js/api.js';
+await requireSession();
+wireCommon();
+</script>
+</body></html>
