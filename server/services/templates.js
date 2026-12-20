@@ -130,7 +130,7 @@ function projectTemplate(runtime, integration = 'general') {
         { path: 'main.py', content: main },
         { path: 'ebot_client.py', content: pythonClient() },
         { path: 'requirements.txt', content: 'discord.py>=2.4,<3\n' },
-        { path: 'README.md', content: '# e&Bot Discord bot\n\nRuns on your PC. Generate a project API token in Studio → Bot API and set EBOT_API_URL and EBOT_API_TOKEN locally. Set DISCORD_TOKEN from the Discord Developer Portal, then install requirements and run main.py. Enable Message Content Intent in Discord.\n' }
+        { path: 'README.md', content: '# e&Bot Discord bot\n\nRuns on your PC. Generate a project API token in Studio → Bot API and set EBOT_API_URL and EBOT_API_TOKEN in the terminal you use to start the script. Set DISCORD_TOKEN from the Discord Developer Portal, then install requirements and run main.py. Enable Message Content Intent in Discord.\n' }
       ]
     };
   }
@@ -182,7 +182,7 @@ function projectTemplate(runtime, integration = 'general') {
         { path: 'index.js', content: main },
         { path: 'ebot-client.js', content: javascriptClient() },
         { path: 'package.json', content: JSON.stringify({ name: 'my-discord-bot', version: '1.0.0', private: true, main: 'index.js', scripts: { start: 'node index.js' }, dependencies: { 'discord.js': '14.28.1' } }, null, 2) },
-        { path: 'README.md', content: '# e&Bot Discord bot\n\nRuns on your PC. Generate a project API token in Studio → Bot API and set EBOT_API_URL and EBOT_API_TOKEN locally. Set DISCORD_TOKEN from the Discord Developer Portal, install packages, and run node index.js. Enable Message Content Intent in Discord.\n' }
+        { path: 'README.md', content: '# e&Bot Discord bot\n\nRuns on your PC. Generate a project API token in Studio → Bot API and set EBOT_API_URL and EBOT_API_TOKEN in the terminal you use to start the script. Set DISCORD_TOKEN from the Discord Developer Portal, install packages, and run node index.js. Enable Message Content Intent in Discord.\n' }
       ]
     };
   }
@@ -241,7 +241,7 @@ function projectTemplate(runtime, integration = 'general') {
         { path: 'main.py', content: main },
         { path: 'ebot_client.py', content: pythonClient() },
         { path: 'requirements.txt', content: '# Uses Python standard library only.\n' },
-        { path: 'README.md', content: '# e&Bot Python bot\n\nThis script runs on your PC, not on the e&Bot website. In Studio, open Bot API and generate a project token. Set EBOT_API_URL and EBOT_API_TOKEN in your local terminal environment (or a local .env file), then run python main.py.\n\nThe bot sends heartbeats and logs to e&Bot, polls messages from Studio Chat, and replies through the API. Keep the token private. Regenerate it in Studio if it is exposed.\n' }
+        { path: 'README.md', content: '# e&Bot Python bot\n\nThis script runs on your PC, not on the e&Bot website. In Studio, open Bot API and generate a project token. Set EBOT_API_URL and EBOT_API_TOKEN in the terminal you use to start the script, then run python main.py.\n\nThe bot sends heartbeats and logs to e&Bot, polls messages from Studio Chat, and replies through the API. Keep the token private. Regenerate it in Studio if it is exposed.\n' }
       ]
     };
   }
@@ -295,7 +295,7 @@ function projectTemplate(runtime, integration = 'general') {
       { path: 'index.js', content: main },
       { path: 'ebot-client.js', content: javascriptClient() },
       { path: 'package.json', content: JSON.stringify({ name: 'my-ebot', version: '1.0.0', private: true, main: 'index.js', scripts: { start: 'node index.js' } }, null, 2) },
-      { path: 'README.md', content: '# e&Bot JavaScript bot\n\nThis script runs on your PC, not on the e&Bot website. In Studio, open Bot API and generate a project token. Set EBOT_API_URL and EBOT_API_TOKEN in your local terminal environment (or a local .env file), then run node index.js.\n\nThe bot sends heartbeats and logs to e&Bot, polls messages from Studio Chat, and replies through the API. Keep the token private. Regenerate it in Studio if it is exposed.\n' }
+      { path: 'README.md', content: '# e&Bot JavaScript bot\n\nThis script runs on your PC, not on the e&Bot website. In Studio, open Bot API and generate a project token. Set EBOT_API_URL and EBOT_API_TOKEN in the terminal you use to start the script, then run node index.js.\n\nThe bot sends heartbeats and logs to e&Bot, polls messages from Studio Chat, and replies through the API. Keep the token private. Regenerate it in Studio if it is exposed.\n' }
     ]
   };
 }

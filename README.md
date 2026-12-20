@@ -24,12 +24,12 @@ The API token grants access to that one project. Keep it private, don't commit i
 3. Set the two environment variables on your own PC:
    - EBOT_API_URL=https://ascida.enzonic.dev/api/v1
    - EBOT_API_TOKEN=YOUR_PROJECT_TOKEN
-4. Download/sync your project source files to the PC (or copy them from Studio), then start the script using your local Python or Node.js installation.
+4. Copy the project's source files from Studio into a folder on your PC, then start the script using your local Python or Node.js installation.
 5. Keep the script running while you want the bot online. The starter script sends heartbeats every few seconds and polls for Studio Chat messages.
 
 For JavaScript, install Node.js 22 or newer. For Python, install Python 3. The generated templates include a small API client helper and use Python's standard library or Node's built-in fetch.
 
-Do not save the live API token in a source file. Use environment variables or a private local .env file that is excluded from version control. The generated .env.example contains placeholders only.
+Do not save the live API token in a source file. Set these variables in the terminal that starts the bot. Do not save the live token in source code or commit it to Git.
 
 ## API reference
 

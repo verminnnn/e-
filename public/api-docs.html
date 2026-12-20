@@ -33,7 +33,11 @@
         <article class="panel api-doc-panel"><ol><li>Sign in to e&amp;Bot and open one of your projects.</li><li>In the Bot API panel, click <b>Generate API token</b>.</li><li>Copy the token immediately. The full token is only shown once.</li><li>Set these two environment variables on your PC:</li></ol>
           <pre><code>EBOT_API_URL=https://ascida.enzonic.dev/api/v1
 EBOT_API_TOKEN=YOUR_PROJECT_TOKEN</code></pre>
-          <p class="helper-text">Never put the token in public source code or commit it to GitHub. e&amp;Bot stores only a SHA-256 hash. Regenerate or revoke a token from its project in Studio.</p>
+          <div class="api-doc-panel"><p><b>Windows PowerShell</b></p><pre><code>$env:EBOT_API_URL = "https://ascida.enzonic.dev/api/v1"
+$env:EBOT_API_TOKEN = "YOUR_PROJECT_TOKEN"
+python main.py</code></pre><p><b>macOS / Linux</b></p><pre><code>export EBOT_API_URL="https://ascida.enzonic.dev/api/v1"
+export EBOT_API_TOKEN="YOUR_PROJECT_TOKEN"
+python3 main.py</code></pre><p>For a JavaScript project, use <code>node index.js</code> instead. Copy the generated project files from Studio into a folder on your PC before starting the script.</p></div><p class="helper-text">Never put the token in public source code or commit it to GitHub. e&amp;Bot stores only a SHA-256 hash. Regenerate or revoke a token from its project in Studio.</p>
         </article>
       </section>
       <section class="content-section">
