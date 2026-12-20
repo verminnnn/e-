@@ -8,6 +8,8 @@ const fs = require('node:fs');
 const WebSocket = require('ws');
 const { publicClient, publicConfig: supabasePublicConfig } = require('./services/supabase');
 const { RuntimeManager } = require('./services/runtime-manager');
+const { RunnerHub } = require('./services/runner-hub');
+const { authenticateRunnerToken } = require('./services/runner-auth');
 const { createApiRouter } = require('./routes/api');
 
 const app = express();
@@ -34,12 +36,18 @@ const executionEnabled = !hostedMode;
 const workspaceRoot = path.resolve(process.env.WORKSPACE_DIR || '.ebot/workspaces');
 fs.mkdirSync(workspaceRoot, { recursive: true, mode: 0o700 });
 const runtime = new RuntimeManager(workspaceRoot);
+const runnerHub = new RunnerHub();
 
 app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 app.use(express.json({ limit: '1.2mb' }));
 app.use('/api', rateLimit({ windowMs: 60_000, limit: 180, standardHeaders: 'draft-8', legacyHeaders: false }));
-app.use('/api', createApiRouter({ runtime, workspaceRoot, hostedMode, executionEnabled, publicConfig: supabasePublicConfig }));
+app.use('/api', createApiRouter({ runtime, runnerHub, workspaceRoot, hostedMode, executionEnabled, publicConfig: supabasePublicConfig }));
+app.get('/download/ebot-runner.js', (_req, res, next) => {
+  res.download(path.join(__dirname, '..', 'runner', 'ebot-runner.js'), 'ebot-runner.js', (error) => {
+    if (error) next(error);
+  });
+});
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'], maxAge: '1h' }));
 app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
 app.use((error, _req, res, _next) => {
@@ -48,13 +56,23 @@ app.use((error, _req, res, _next) => {
   res.status(status).json({ error: status === 500 ? 'The server could not complete that request.' : 'That record already exists.' });
 });
 
-const wss = new WebSocket.Server({ noServer: true, maxPayload: 4096 });
+const viewerWss = new WebSocket.Server({ noServer: true, maxPayload: 16384 });
+const runnerWss = new WebSocket.Server({ noServer: true, maxPayload: 8 * 1024 * 1024 });
 const sockets = new Set();
+
 server.on('upgrade', (request, socket, head) => {
-  if (request.url !== '/ws') return socket.destroy();
-  wss.handleUpgrade(request, socket, head, (ws) => wss.emit('connection', ws, request));
+  if (request.url === '/ws') {
+    viewerWss.handleUpgrade(request, socket, head, (ws) => viewerWss.emit('connection', ws, request));
+    return;
+  }
+  if (request.url === '/ws/runner') {
+    runnerWss.handleUpgrade(request, socket, head, (ws) => runnerWss.emit('connection', ws, request));
+    return;
+  }
+  socket.destroy();
 });
-wss.on('connection', (ws) => {
+
+viewerWss.on('connection', (ws) => {
   let userId = null;
   let projectId = null;
   const authTimeout = setTimeout(() => ws.close(4401, 'Authentication required'), 5000);
@@ -84,21 +102,74 @@ wss.on('connection', (ws) => {
   ws.on('close', () => { clearTimeout(authTimeout); sockets.delete(ws); });
 });
 
-runtime.on('log', (entry) => {
+runnerWss.on('connection', (ws) => {
+  let userId = null;
+  let deviceToken = null;
+  const authTimeout = setTimeout(() => ws.close(4401, 'Runner authentication required'), 8000);
+  const pingTimer = setInterval(() => {
+    if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'server_ping' }));
+  }, 30000);
+
+  ws.on('message', async (buffer) => {
+    try {
+      const payload = JSON.parse(buffer.toString());
+      if (!userId) {
+        if (payload.type !== 'runner_auth' || typeof payload.deviceToken !== 'string') {
+          throw new Error('Pair this PC from the e&Bot dashboard first.');
+        }
+        const device = await authenticateRunnerToken(payload.deviceToken);
+        if (!device) throw new Error('This PC runner key is invalid or has been revoked. Pair the PC again.');
+        userId = device.user_id;
+        deviceToken = payload.deviceToken;
+        runnerHub.attach(userId, ws, device.device_name || payload.deviceName, device.device_id);
+        clearTimeout(authTimeout);
+        ws.send(JSON.stringify({ type: 'runner_ready' }));
+        return;
+      }
+
+      if (payload.type === 'heartbeat') {
+        if (typeof payload.deviceToken !== 'string' || payload.deviceToken !== deviceToken) {
+          ws.close(4401, 'Runner credential changed');
+          return;
+        }
+        const device = await authenticateRunnerToken(deviceToken);
+        if (!device || device.user_id !== userId || device.device_id !== ws._ebotRunnerDeviceId) {
+          ws.close(4401, 'Runner key has been revoked');
+          return;
+        }
+        runnerHub.touch(userId, ws);
+        return;
+      }
+      runnerHub.handleMessage(userId, payload);
+    } catch (error) {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'runner_error', message: error.message || 'Runner message rejected.' }));
+      }
+      if (!userId) ws.close(4401, 'Invalid runner session');
+    }
+  });
+
+  ws.on('close', () => {
+    clearTimeout(authTimeout);
+    clearInterval(pingTimer);
+    if (userId) runnerHub.detach(userId, ws);
+  });
+});
+
+function broadcastToUser(userId, payload) {
   for (const ws of sockets) {
-    if (ws.readyState === WebSocket.OPEN && ws._ebotUserId === entry.userId && (!ws._ebotProject || ws._ebotProject === entry.projectId)) {
-      ws.send(JSON.stringify({ type: 'log', ...entry }));
+    if (ws.readyState === WebSocket.OPEN && ws._ebotUserId === userId
+      && (!ws._ebotProject || !payload.projectId || ws._ebotProject === payload.projectId)) {
+      ws.send(JSON.stringify(payload));
     }
   }
-});
+}
+runtime.on('log', (entry) => broadcastToUser(entry.userId, { type: 'log', ...entry }));
 runtime.on('status', (entry) => {
   const record = runtime.processes.get(entry.projectId);
-  for (const ws of sockets) {
-    if (ws.readyState === WebSocket.OPEN && record && ws._ebotUserId === record.userId) {
-      ws.send(JSON.stringify({ type: 'status', ...entry }));
-    }
-  }
+  if (record) broadcastToUser(record.userId, { type: 'status', ...entry });
 });
+runnerHub.on('event', (entry) => broadcastToUser(entry.userId, entry));
 
 server.listen(port, host, () => {
   console.log(`e&Bot is listening on ${host}:${port}`);

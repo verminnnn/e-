@@ -21,16 +21,21 @@
       <div id="monaco-editor" class="monaco-editor"></div>
       <div id="editor-fallback" class="editor-fallback hidden"><textarea id="fallback-code" spellcheck="false" aria-label="Code editor"></textarea></div>
       <div class="console-panel">
-        <div class="console-header"><div class="console-tabs"><button class="console-tab active" data-console-tab="output">Output</button><button class="console-tab" data-console-tab="problems">Problems</button></div><div class="console-tools"><span id="process-status" class="status-label neutral">Stopped</span><button class="tiny-icon" id="clear-console" title="Clear console"><iconify-icon icon="lucide:trash-2"></iconify-icon></button></div></div>
-        <div class="console-output" id="console-output"><div class="console-welcome">e&amp;Bot local console <span>— run your project to see output</span></div></div>
+        <div class="console-header"><div class="console-tabs"><button class="console-tab active" data-console-tab="output">Output</button><button class="console-tab" data-console-tab="chat">Chat</button></div><div class="console-tools"><span id="process-status" class="status-label neutral">Stopped</span><button class="tiny-icon" id="clear-console" title="Clear console"><iconify-icon icon="lucide:trash-2"></iconify-icon></button></div></div>
+        <div class="console-output" id="console-output"><div class="console-welcome">e&amp;Bot console <span>— output from the process running on your PC</span></div></div>
+        <section class="chat-panel hidden" id="chat-panel" aria-label="Project bot chat">
+          <div class="chat-messages" id="chat-messages"><div class="chat-message system"><span>e&amp;Bot</span><p>Start this project, then send it a message. Your bot must read standard input to respond here.</p></div></div>
+          <div class="chat-quick-commands"><button type="button" data-chat-command="/run">/run</button><button type="button" data-chat-command="/stop">/stop</button><button type="button" data-chat-command="/restart">/restart</button><button type="button" data-chat-command="/status">/status</button><button type="button" data-chat-command="/help">/help</button></div>
+          <form class="chat-compose" id="chat-form"><input id="chat-input" maxlength="4000" autocomplete="off" placeholder="Message your bot or type /help…" aria-label="Message your bot"><button class="button primary small" type="submit"><iconify-icon icon="lucide:send"></iconify-icon>Send</button></form>
+        </section>
       </div>
     </section>
     <aside class="studio-inspector">
       <div class="inspector-heading">PROJECT SETTINGS</div>
       <div class="inspector-block"><label>Runtime</label><div class="detail-value" id="runtime-value">Node.js</div></div>
       <div class="inspector-block"><label>Startup file</label><input id="startup-file" class="compact-input" value="index.js"></div>
-      <div class="inspector-block"><label>Environment variables</label><p class="helper-text">Stored only on this computer. Never synced to Supabase.</p><div id="env-list" class="env-list"></div><button class="button ghost full small" id="add-env"><iconify-icon icon="lucide:plus"></iconify-icon>Add variable</button><button class="button subtle full small" id="save-env">Save variables</button></div>
-      <div class="inspector-note"><iconify-icon icon="lucide:shield-alert"></iconify-icon><div><b>Local execution</b><p>Your code runs as a process on this computer, with your operating-system user's permissions. Only run code you trust.</p></div></div>
+      <div class="inspector-block"><label>Environment variables</label><p class="helper-text">Stored only on your paired PC. Never synced to Supabase.</p><div id="env-list" class="env-list"></div><button class="button ghost full small" id="add-env"><iconify-icon icon="lucide:plus"></iconify-icon>Add variable</button><button class="button subtle full small" id="save-env">Save variables</button></div>
+      <div class="inspector-note"><iconify-icon icon="lucide:shield-alert"></iconify-icon><div><b>Local execution</b><p>Your code runs as a process on the paired PC, with that operating-system user's permissions. Only run code you trust.</p></div></div>
     </aside>
   </div>
 </div>

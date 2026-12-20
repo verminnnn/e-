@@ -2,6 +2,8 @@ import { api, requireSession, wireCommon, showToast } from './api.js';
 await requireSession(); wireCommon();
 const grid = document.querySelector('#project-grid'); let projects = [];
 const modal = document.querySelector('#new-project-modal');
+const runnerModal = document.querySelector('#runner-pair-modal');
+let runnerConnected = false;
 function escapeHtml(value='') { return String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function renderProjects() {
   const query = document.querySelector('#project-search').value.toLowerCase();
@@ -20,7 +22,15 @@ function renderProjects() {
 }
 async function load() {
   try {
-    const [projectData, me, activity] = await Promise.all([api('/projects'), api('/me'), api('/activity')]);
+    const [projectData, me, activity, runnerData] = await Promise.all([api('/projects'), api('/me'), api('/activity'), api('/runner/status')]);
+    runnerConnected = Boolean(runnerData.runner?.connected);
+    const connection = document.querySelector('.connection-pill');
+    if (connection) connection.innerHTML = `<span class="pulse-dot"></span>${runnerConnected ? `PC connected · ${escapeHtml(runnerData.runner.name || 'Runner')}` : 'PC runner not connected'}`;
+    document.querySelector('#disconnect-pc').hidden = !runnerConnected;
+    const badge = document.querySelector('#dashboard-runner-badge');
+    if (badge) { badge.textContent = runnerConnected ? 'Connected' : 'Offline'; badge.className = `status-label ${runnerConnected ? 'success' : 'neutral'}`; }
+    document.querySelector('#dashboard-runner-title').textContent = runnerConnected ? 'Ready to run' : 'Runner required';
+    document.querySelector('#dashboard-runner-description').textContent = runnerConnected ? 'Start a project to see live output and status from your PC.' : 'Connect your PC to run and monitor bots from this dashboard.';
     projects = projectData.projects; document.querySelector('#project-count').textContent = projects.length;
     document.querySelector('#running-count').textContent = projects.filter((p) => p.local_status === 'running').length;
     const name = me.profile?.display_name || me.user.metadata?.display_name || me.user.email?.split('@')[0] || 'there';
@@ -39,8 +49,45 @@ function renderActivity(events, list) {
     row.innerHTML = `<span class="activity-icon"><iconify-icon icon="${event.event_type === 'bot_started' ? 'lucide:play' : event.event_type === 'bot_stopped' ? 'lucide:square' : 'lucide:folder-plus'}"></iconify-icon></span><div class="activity-copy"><b>${escapeHtml(title)}${project ? ` · ${escapeHtml(project.name)}` : ''}</b><small>${new Date(event.created_at).toLocaleString()}</small></div>`; el.append(row);
   }
 }
+
+document.querySelector('#connect-pc').addEventListener('click', async () => {
+  if (runnerConnected && !confirm('Pairing this PC will disconnect the currently connected runner. Continue?')) return;
+  const errorEl = document.querySelector('#runner-pair-error');
+  errorEl.textContent = '';
+  document.querySelector('#runner-pair-code').textContent = 'Generating…';
+  document.querySelector('#runner-pair-command').textContent = 'Preparing command…';
+  runnerModal.showModal();
+  try {
+    const result = await api('/runner/pair', {
+      method: 'POST',
+      body: JSON.stringify({ deviceName: navigator.platform || 'My PC' })
+    });
+    const command = `node ebot-runner.js --pair ${result.code}`;
+    document.querySelector('#runner-pair-code').textContent = result.code;
+    document.querySelector('#runner-pair-command').textContent = command;
+  } catch (error) {
+    document.querySelector('#runner-pair-code').textContent = 'Could not create a key';
+    document.querySelector('#runner-pair-command').textContent = '';
+    errorEl.textContent = error.message;
+  }
+});
+document.querySelector('#disconnect-pc').addEventListener('click', async () => {
+  if (!confirm('Disconnect this PC and stop its running bots?')) return;
+  try {
+    await api('/runner/pair', { method: 'DELETE', body: '{}' });
+    showToast('PC disconnected. Its bots are stopping.');
+    await load();
+  } catch (error) { showToast(error.message); }
+});
+document.querySelector('#copy-runner-command').addEventListener('click', async () => {
+  const command = document.querySelector('#runner-pair-command').textContent;
+  if (!command || command.includes('Preparing')) return;
+  try { await navigator.clipboard.writeText(command); showToast('Command copied'); }
+  catch { showToast('Copy unavailable. Select and copy the command manually.'); }
+});
+
 document.querySelector('#new-project').addEventListener('click', () => modal.showModal());
-document.querySelectorAll('[data-close-modal]').forEach((button) => button.addEventListener('click', () => modal.close()));
+document.querySelectorAll('[data-close-modal]').forEach((button) => button.addEventListener('click', () => button.closest('dialog')?.close()));
 document.querySelector('#project-search').addEventListener('input', renderProjects);
 document.querySelector('#create-project-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget; const data = new FormData(form); const errorEl = document.querySelector('#create-error');
@@ -48,3 +95,17 @@ document.querySelector('#create-project-form').addEventListener('submit', async 
   catch (error) { errorEl.textContent = error.message; }
 });
 await load();
+setInterval(async () => {
+  try {
+    const status = await api('/runner/status');
+    runnerConnected = Boolean(status.runner?.connected);
+    const pill = document.querySelector('.connection-pill');
+    if (pill) pill.innerHTML = `<span class="pulse-dot"></span>${runnerConnected ? `PC connected · ${escapeHtml(status.runner.name || 'Runner')}` : 'PC runner not connected'}`;
+    const disconnect = document.querySelector('#disconnect-pc');
+    if (disconnect) disconnect.hidden = !runnerConnected;
+    const badge = document.querySelector('#dashboard-runner-badge');
+    if (badge) { badge.textContent = runnerConnected ? 'Connected' : 'Offline'; badge.className = `status-label ${runnerConnected ? 'success' : 'neutral'}`; }
+    document.querySelector('#dashboard-runner-title').textContent = runnerConnected ? 'Ready to run' : 'Runner required';
+    document.querySelector('#dashboard-runner-description').textContent = runnerConnected ? 'Start a project to see live output and status from your PC.' : 'Connect your PC to run and monitor bots from this dashboard.';
+  } catch {}
+}, 12000);

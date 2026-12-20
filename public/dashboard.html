@@ -17,7 +17,7 @@
       <a class="nav-item" href="/hosting.html"><iconify-icon icon="lucide:monitor-dot"></iconify-icon>Local runtime</a>
     </nav>
     <div class="sidebar-bottom">
-      <div class="local-tag"><span class="pulse-dot"></span><span><b>Local mode</b><small>Runs on this computer</small></span></div>
+      <div class="local-tag"><span class="pulse-dot"></span><span><b>PC runner</b><small>Runs on your paired PC</small></span></div>
       <a class="nav-item" href="/account.html"><iconify-icon icon="lucide:settings-2"></iconify-icon>Settings</a>
       <button class="nav-item plain" id="theme-toggle"><iconify-icon icon="lucide:moon"></iconify-icon>Appearance</button>
       <button class="nav-item plain" id="logout-button"><iconify-icon icon="lucide:log-out"></iconify-icon>Sign out</button>
@@ -30,12 +30,12 @@
       <div class="topbar-right"><span class="connection-pill"><span class="pulse-dot"></span>Local runner ready</span><div class="avatar" id="user-avatar">U</div></div>
     </header>
     <div class="page-content">
-      <div class="page-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h1>Your workspace<span class="period">.</span></h1><p class="muted" id="welcome-subtitle">Your projects, files, and local processes.</p></div><button class="button primary" id="new-project"><iconify-icon icon="lucide:plus"></iconify-icon>New project</button></div>
+      <div class="page-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h1>Your workspace<span class="period">.</span></h1><p class="muted" id="welcome-subtitle">Your projects, files, and bots running on your paired PC.</p></div><div class="page-heading-actions"><button class="button ghost" id="connect-pc"><iconify-icon icon="lucide:laptop"></iconify-icon>Connect PC</button><button class="button danger-soft" id="disconnect-pc" hidden><iconify-icon icon="lucide:unplug"></iconify-icon>Disconnect PC</button><button class="button primary" id="new-project"><iconify-icon icon="lucide:plus"></iconify-icon>New project</button></div></div>
       <section class="stat-grid">
         <article class="stat-card"><div class="stat-top"><span>Projects</span><span class="stat-icon"><iconify-icon icon="lucide:folder-code"></iconify-icon></span></div><div class="stat-value" id="project-count">—</div><div class="stat-foot">Across your workspace</div></article>
         <article class="stat-card"><div class="stat-top"><span>Running</span><span class="stat-icon green"><iconify-icon icon="lucide:activity"></iconify-icon></span></div><div class="stat-value" id="running-count">0</div><div class="stat-foot">Local processes</div></article>
         <article class="stat-card"><div class="stat-top"><span>Bot languages</span><span class="stat-icon purple"><iconify-icon icon="lucide:code-2"></iconify-icon></span></div><div class="stat-value small-value">Python &amp; JS</div><div class="stat-foot">Choose per project</div></article>
-        <article class="stat-card"><div class="stat-top"><span>Runtime</span><span class="stat-icon blue"><iconify-icon icon="lucide:hard-drive"></iconify-icon></span></div><div class="stat-value small-value">This PC</div><div class="stat-foot">Local execution</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Runtime</span><span class="stat-icon blue"><iconify-icon icon="lucide:hard-drive"></iconify-icon></span></div><div class="stat-value small-value">Paired PC</div><div class="stat-foot">Bot execution</div></article>
       </section>
       <section class="content-section" id="projects">
         <div class="section-heading"><div><h2>Your projects</h2><p class="muted">Your bot projects, in one place.</p></div><div class="search-box"><iconify-icon icon="lucide:search"></iconify-icon><input id="project-search" placeholder="Search projects" aria-label="Search projects"></div></div>
@@ -43,7 +43,7 @@
       </section>
       <section class="content-section lower-grid">
         <article class="panel activity-panel"><div class="section-heading compact"><div><h2>Recent activity</h2><p class="muted">Project changes and process events.</p></div></div><div id="activity-list" class="activity-list"><div class="empty-inline">Loading activity…</div></div></article>
-        <article class="panel runtime-panel"><div class="section-heading compact"><div><h2>Local runtime</h2><p class="muted">Processes on this computer.</p></div><span class="status-label success">Available</span></div><div class="runtime-callout"><div class="runtime-symbol"><iconify-icon icon="lucide:terminal-square"></iconify-icon></div><div><b>Ready to run</b><p>Start a project to see its live console and process status here.</p></div></div><a class="text-link" href="/hosting.html">Open runtime manager <iconify-icon icon="lucide:arrow-up-right"></iconify-icon></a></article>
+        <article class="panel runtime-panel"><div class="section-heading compact"><div><h2>PC runtime</h2><p class="muted">Processes on your paired PC.</p></div><span class="status-label neutral" id="dashboard-runner-badge">Offline</span></div><div class="runtime-callout"><div class="runtime-symbol"><iconify-icon icon="lucide:terminal-square"></iconify-icon></div><div><b id="dashboard-runner-title">Runner required</b><p id="dashboard-runner-description">Connect your PC to run and monitor bots from this dashboard.</p></div></div><a class="text-link" href="/hosting.html">Open runtime manager <iconify-icon icon="lucide:arrow-up-right"></iconify-icon></a></article>
       </section>
       <footer class="page-footer">e&amp;Bot <span>•</span> Local-first bot development</footer>
     </div>
@@ -59,6 +59,18 @@
     <button class="button primary full" type="submit">Create project <iconify-icon icon="lucide:arrow-right"></iconify-icon></button>
     <p id="create-error" class="form-message" role="status"></p>
   </form>
+</dialog>
+<dialog class="modal runner-modal" id="runner-pair-modal">
+  <div class="modal-heading"><div><div class="eyebrow">PC COMPANION</div><h2>Connect this computer</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Close"><iconify-icon icon="lucide:x"></iconify-icon></button></div>
+  <p class="muted runner-help">Download the runner script to the computer that will host your bots. This one-time key expires in five minutes.</p>
+  <a class="button ghost full" href="/download/ebot-runner.js"><iconify-icon icon="lucide:download"></iconify-icon>Download ebot-runner.js</a>
+  <label>One-time pairing key</label>
+  <div class="runner-key" id="runner-pair-code">Generating…</div>
+  <label>Run this command in Command Prompt or PowerShell, in the folder where you saved the script</label>
+  <div class="runner-command" id="runner-pair-command">node ebot-runner.js --pair YOUR-KEY</div>
+  <button class="button primary full" id="copy-runner-command"><iconify-icon icon="lucide:copy"></iconify-icon>Copy command</button>
+  <p class="helper-text">Requires Node.js 22.4 or newer. Keep the runner terminal open while your bots are online. The key can be used once.</p>
+  <p class="form-message" id="runner-pair-error"></p>
 </dialog>
 <script type="module" src="/js/dashboard.js"></script>
 </body></html>

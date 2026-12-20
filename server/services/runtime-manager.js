@@ -47,7 +47,7 @@ class RuntimeManager extends EventEmitter {
     const child = spawn(executable, args, {
       cwd: root,
       env: { ...process.env, ...env, EBOT_PROJECT_ID: project.id, PYTHONUNBUFFERED: '1' },
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: ['pipe', 'pipe', 'pipe'],
       shell: false,
       windowsHide: true
     });
@@ -79,6 +79,13 @@ class RuntimeManager extends EventEmitter {
       if (record.child.exitCode === null) record.child.kill('SIGKILL');
     }, 5000);
     timer.unref();
+    return true;
+  }
+
+  writeInput(projectId, userId, text) {
+    const record = this.processes.get(projectId);
+    if (!record || record.userId !== userId || record.status !== 'running' || !record.child.stdin.writable) return false;
+    record.child.stdin.write(String(text).slice(0, 4000) + '\n');
     return true;
   }
 
