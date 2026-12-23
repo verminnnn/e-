@@ -60,5 +60,12 @@
     <p id="create-error" class="form-message" role="status"></p>
   </form>
 </dialog>
-<script type="module" src="/js/dashboard.js"></script>
+<script>
+  // Keep the project dialog usable even while the module-based dashboard initializes.
+  document.getElementById('new-project')?.addEventListener('click', () => {
+    const dialog = document.getElementById('new-project-modal');
+    if (dialog && !dialog.open) dialog.showModal();
+  });
+  </script>
+  <script type="module" src="/js/dashboard.js?v=20261222a"></script>
 </body></html>
